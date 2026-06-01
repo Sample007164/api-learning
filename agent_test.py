@@ -26,10 +26,27 @@ def should_pause(acos):
         return "PAUSE"
     return "KEEP RUNNING"
 
-# Check all campaigns
-campaigns = ["kulambu", "pepper", "coriander"]
+def run_agent(goal):
+    print(f"\nGoal: {goal}")
+    print("Agent thinking...")
 
-for campaign in campaigns:
-    acos = get_campaign_acos(campaign)
-    decision = should_pause(acos)
-    print(f"{campaign}: ACOS {acos}% → {decision}")
+    # Check all campaigns
+    results = []
+    for campaign in ["kulambu", "pepper", "coriander"]:
+        acos = get_campaign_acos(campaign)
+        decision = should_pause(acos)
+        results.append(f"{campaign}: ACOS {acos}% → {decision}")
+
+    # Give results to LLM to summarize
+    model = genai.GenerativeModel("gemini-2.5-flash")
+    summary = model.generate_content(
+        f"You are an Amazon Ads agent. Here are campaign results:\n"
+        f"{chr(10).join(results)}\n\n"
+        f"Give a 3-line summary of what action was taken and why."
+    )
+
+    print("\nAgent Report:")
+    print(summary.text)
+
+# Run it
+run_agent("Check all Darling Masala campaigns and pause bad ones")
